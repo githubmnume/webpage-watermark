@@ -18,10 +18,10 @@ detection. You pick the preset (or any custom color) per config.
 
 | Preset | Color | Suggested text |
 | --- | --- | --- |
-| CN | gray `#64748B` | `国内环境 · {username}` |
-| Global Test | blue `#3B82F6` | `出海 Test · {username}` |
-| Global QA | yellow `#EAB308` | `出海 QA · {username}` |
-| Global Prod | red `#EF4444` | `出海 生产 · {username}` |
+| CN (Aliyun) | gray `#64748B` | `Aliyun · {username}` |
+| Global Test (AWS) | blue `#3B82F6` | `AWS Test · {username}` |
+| Global QA (AWS) | yellow `#EAB308` | `AWS QA · {username}` |
+| Global Prod (AWS) | red `#EF4444` | `AWS Prod · {username}` |
 
 Keep regions or environments in **separate configs** so the color difference is
 visible and a mixed-up domain is easy to spot.

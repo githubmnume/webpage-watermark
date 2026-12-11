@@ -178,10 +178,10 @@ flowchart LR
 
 | 预设 | 颜色 | 建议附带文案（可选填入，用户可改） |
 | --- | --- | --- |
-| 国内 | 灰 `#64748B` | `国内环境 · {username}` |
-| 出海 Test | 蓝 `#3B82F6` | `出海 Test · {username}` |
-| 出海 QA | 黄 `#EAB308` | `出海 QA · {username}` |
-| 出海 生产 | 红 `#EF4444` | `出海 生产 · {username}` |
+| 国内（阿里云） | 灰 `#64748B` | `Aliyun · {username}` |
+| 出海 Test（AWS） | 蓝 `#3B82F6` | `AWS Test · {username}` |
+| 出海 QA（AWS） | 黄 `#EAB308` | `AWS QA · {username}` |
+| 出海 生产（AWS） | 红 `#EF4444` | `AWS Prod · {username}` |
 
 国内与出海应**分条配置**（不同域名 + 不同预设），避免在国内站操作却以为影响出海。
 

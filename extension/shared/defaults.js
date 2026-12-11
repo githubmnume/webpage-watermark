@@ -18,26 +18,26 @@
     cn: Object.freeze({
       id: "cn",
       color: "#64748B",
-      textZh: "国内环境 · {username}",
-      textEn: "CN · {username}",
+      textZh: "Aliyun · {username}",
+      textEn: "Aliyun · {username}",
     }),
     test: Object.freeze({
       id: "test",
       color: "#3B82F6",
-      textZh: "出海 Test · {username}",
-      textEn: "Global Test · {username}",
+      textZh: "AWS Test · {username}",
+      textEn: "AWS Test · {username}",
     }),
     qa: Object.freeze({
       id: "qa",
       color: "#EAB308",
-      textZh: "出海 QA · {username}",
-      textEn: "Global QA · {username}",
+      textZh: "AWS QA · {username}",
+      textEn: "AWS QA · {username}",
     }),
     prod: Object.freeze({
       id: "prod",
       color: "#EF4444",
-      textZh: "出海 生产 · {username}",
-      textEn: "Global Prod · {username}",
+      textZh: "AWS Prod · {username}",
+      textEn: "AWS Prod · {username}",
     }),
   });
 
@@ -47,7 +47,7 @@
       id: `cfg_${now}_${Math.random().toString(36).slice(2, 8)}`,
       domains: [],
       domain: "", // legacy display helper; prefer domains[]
-      text: "出海 生产 · {username}",
+      text: "AWS Prod · {username}",
       username: "",
       color: W.DEFAULT_COLOR,
       opacity: W.DEFAULT_OPACITY,
