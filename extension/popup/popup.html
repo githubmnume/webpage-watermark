@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Webpage Watermark</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="brand">
+      <h1 id="title">网页水印</h1>
+      <button type="button" class="lang" id="langBtn">EN</button>
+    </header>
+
+    <section id="viewList" class="view">
+      <div class="toolbar">
+        <strong id="listTitle">配置列表</strong>
+        <button type="button" class="btn primary" id="btnAdd">新增配置</button>
+      </div>
+      <div id="listEmpty" class="empty hidden"></div>
+      <ul id="configList" class="config-list"></ul>
+    </section>
+
+    <section id="viewEdit" class="view hidden">
+      <button type="button" class="link" id="btnBack">返回列表</button>
+      <h2 id="editTitle" class="edit-title">编辑配置</h2>
+      <p id="formError" class="error hidden"></p>
+
+      <label class="field">
+        <span id="labelDomain">匹配域名</span>
+        <textarea id="fieldDomain" rows="3" autocomplete="off" placeholder="example.com&#10;other.com"></textarea>
+        <small id="hintDomain"></small>
+      </label>
+
+      <label class="field">
+        <span id="labelUsername">用户名（本机）</span>
+        <input type="text" id="fieldUsername" autocomplete="off" />
+        <small id="hintUsername"></small>
+      </label>
+
+      <label class="field">
+        <span id="labelText">水印文案</span>
+        <input type="text" id="fieldText" autocomplete="off" />
+        <small id="hintText"></small>
+      </label>
+
+      <div class="field">
+        <span id="labelPresets">环境色预设</span>
+        <div class="presets">
+          <button type="button" class="preset" data-preset="cn" id="presetCn">
+            <i class="dot" style="background:#64748B"></i><span>国内 灰</span>
+          </button>
+          <button type="button" class="preset" data-preset="test" id="presetTest">
+            <i class="dot" style="background:#3B82F6"></i><span>出海 Test</span>
+          </button>
+          <button type="button" class="preset" data-preset="qa" id="presetQa">
+            <i class="dot" style="background:#EAB308"></i><span>出海 QA</span>
+          </button>
+          <button type="button" class="preset" data-preset="prod" id="presetProd">
+            <i class="dot" style="background:#EF4444"></i><span>出海 生产</span>
+          </button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span id="labelColor">颜色</span>
+        <input type="color" id="fieldColor" />
+      </label>
+
+      <label class="field">
+        <span id="labelOpacity">透明度</span>
+        <div class="slider-row">
+          <input type="range" id="fieldOpacity" min="5" max="80" />
+          <span class="val" id="valOpacity">28%</span>
+        </div>
+      </label>
+
+      <label class="field">
+        <span id="labelFontSize">字号</span>
+        <div class="slider-row">
+          <input type="range" id="fieldFontSize" min="12" max="32" />
+          <span class="val" id="valFontSize">16px</span>
+        </div>
+      </label>
+
+      <label class="field">
+        <span id="labelDensity">密度</span>
+        <div class="slider-row">
+          <input type="range" id="fieldDensity" min="80" max="220" />
+          <span class="val" id="valDensity">140</span>
+        </div>
+      </label>
+
+      <div class="row-toggle">
+        <span id="labelEnabled">启用</span>
+        <label class="switch">
+          <input type="checkbox" id="fieldEnabled" checked />
+          <span></span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="btnCancel">取消</button>
+        <button type="button" class="btn primary" id="btnSave">保存</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/domainMatch.js"></script>
+  <script src="../shared/i18n.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

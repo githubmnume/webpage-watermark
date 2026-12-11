@@ -1,0 +1,15 @@
+{
+  "name": "webpage-watermark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension that overlays configurable text watermarks on matched domains.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node extension/tests/domainMatch.test.js"
+  },
+  "keywords": [
+    "chrome-extension",
+    "watermark",
+    "manifest-v3"
+  ]
+}

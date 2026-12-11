@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>国内 / 国外环境水印 · 样例</title>
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5c6b7a;
+      --line: #e2e8f0;
+      --panel: #fff;
+      --cn: #64748b;
+      --global-prod: #EF4444;
+      --global-qa: #EAB308;
+      --global-test: #3B82F6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color: var(--ink);
+      background: #eef2f6;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 650;
+    }
+
+    .sub {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .switcher button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .switcher button.active {
+      outline: 2px solid #0f766e;
+      outline-offset: 1px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .browser {
+      position: relative;
+      background: #fff;
+      border: 1px solid #d0d7e2;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      min-height: 480px;
+    }
+
+    .chrome-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #e8edf3;
+      border-bottom: 1px solid #d0d7e2;
+    }
+
+    .traffic { display: flex; gap: 6px; }
+    .traffic i {
+      width: 10px; height: 10px; border-radius: 50%; display: block;
+    }
+    .traffic i:nth-child(1) { background: #ff5f57; }
+    .traffic i:nth-child(2) { background: #febc2e; }
+    .traffic i:nth-child(3) { background: #28c840; }
+
+    .urlbar {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #d0d7e2;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #475569;
+    }
+
+    .page {
+      position: relative;
+      padding: 28px 32px 40px;
+      min-height: 420px;
+      z-index: 1;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .page-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafbfc;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .card strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .warn {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      font-size: 13px;
+      color: #9a3412;
+      line-height: 1.5;
+    }
+
+    #watermark {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    #watermark canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .legend article {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .legend h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .legend code {
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 720px) {
+      .cards, .legend { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>国内 / 国外环境 · 水印样例</h1>
+    <p class="sub">
+      纯 HTML 预览，不改扩展代码。切换下方环境，看地址栏 + 水印颜色是否一眼能分清，避免开错区操作。
+    </p>
+
+    <div class="switcher" id="switcher">
+      <button type="button" class="active" data-env="cn">
+        <i class="dot" style="background:var(--cn)"></i>国内 arch
+      </button>
+      <button type="button" data-env="global-test">
+        <i class="dot" style="background:var(--global-test)"></i>出海 Test
+      </button>
+      <button type="button" data-env="global-qa">
+        <i class="dot" style="background:var(--global-qa)"></i>出海 QA
+      </button>
+      <button type="button" data-env="global-prod">
+        <i class="dot" style="background:var(--global-prod)"></i>出海 生产
+      </button>
+    </div>
+
+    <div class="browser">
+      <div class="chrome-bar">
+        <div class="traffic"><i></i><i></i><i></i></div>
+        <div class="urlbar" id="urlBar">https://arch.example-cn.local/#/deploy</div>
+      </div>
+      <div id="watermark"></div>
+      <div class="page">
+        <div class="page-header">
+          <h2 id="pageTitle">arch · 测试环境部署</h2>
+          <span class="badge" id="envBadge">国内</span>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <strong>工程</strong>
+            sample-project（样例）
+          </div>
+          <div class="card">
+            <strong>当前操作</strong>
+            <span id="opHint">构建 &amp; 部署到 test</span>
+          </div>
+          <div class="card">
+            <strong>影响范围</strong>
+            <span id="scopeHint">仅国内集群</span>
+          </div>
+        </div>
+        <div class="warn" id="warnBox">
+          你现在在<strong>国内</strong> arch。这里的部署/配置<strong>不会</strong>作用到出海 Global 环境。
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <article>
+        <h3>建议配色</h3>
+        国内：灰 <code>#64748B</code>，文案「国内环境」<br />
+        出海 Test：蓝 <code>#3B82F6</code><br />
+        出海 QA：黄 <code>#EAB308</code><br />
+        出海生产：红 <code>#EF4444</code>
+      </article>
+      <article>
+        <h3>样例域名（示意）</h3>
+        国内：<code>arch.example-cn.local</code><br />
+        出海：<code>arch.example.com</code><br />
+        真实国内域名以你们内部文档为准，扩展里分开两条配置即可。
+      </article>
+    </div>
+  </div>
+
+  <script>
+    const ENVS = {
+      cn: {
+        url: "https://arch.example-cn.local/#/pm/project-deploy-test/sample-project",
+        title: "arch · 测试环境部署",
+        badge: "国内",
+        badgeBg: "#64748B",
+        text: "国内环境 · 张三",
+        color: "#64748B",
+        op: "构建 & 部署到 test",
+        scope: "仅国内集群",
+        warn: "你现在在<strong>国内</strong> arch。这里的部署/配置<strong>不会</strong>作用到出海 Global 环境。",
+      },
+      "global-test": {
+        url: "https://arch.example.com/#/pm/project-deploy-test/sample-project",
+        title: "arch · 测试环境部署（出海）",
+        badge: "出海 · Test",
+        badgeBg: "#3B82F6",
+        text: "出海 Test · 张三",
+        color: "#3B82F6",
+        op: "构建 & 部署到 test",
+        scope: "仅出海 test 集群",
+        warn: "出海 <strong>Test</strong>：可测，注意泳道 / canary_tag，勿当成生产。",
+      },
+      "global-qa": {
+        url: "https://arch.example.com/#/pm/project-deploy-test/sample-project",
+        title: "arch · QA 部署（出海）",
+        badge: "出海 · QA",
+        badgeBg: "#EAB308",
+        text: "出海 QA · 张三",
+        color: "#EAB308",
+        op: "构建 & 部署到 QA",
+        scope: "仅出海 QA 集群",
+        warn: "出海 <strong>QA</strong>：接近生产，改数据前请二次确认。",
+      },
+      "global-prod": {
+        url: "https://arch.example.com/#/…（生产入口示意）",
+        title: "arch · 生产相关（示意）",
+        badge: "出海 · 生产",
+        badgeBg: "#EF4444",
+        text: "出海 生产 · 谨慎操作",
+        color: "#EF4444",
+        op: "高风险操作",
+        scope: "出海生产",
+        warn: "出海 <strong>生产</strong>：红色水印提醒——务必确认目标后再操作。",
+      },
+    };
+
+    const els = {
+      urlBar: document.getElementById("urlBar"),
+      pageTitle: document.getElementById("pageTitle"),
+      envBadge: document.getElementById("envBadge"),
+      opHint: document.getElementById("opHint"),
+      scopeHint: document.getElementById("scopeHint"),
+      warnBox: document.getElementById("warnBox"),
+      watermark: document.getElementById("watermark"),
+    };
+
+    function paint(cfg) {
+      const host = els.watermark;
+      let canvas = host.querySelector("canvas");
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        host.appendChild(canvas);
+      }
+      const rect = host.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = '16px "Segoe UI", "PingFang SC", sans-serif';
+      ctx.fillStyle = cfg.color;
+      ctx.globalAlpha = 0.28;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const angle = (-22 * Math.PI) / 180;
+      const step = 140;
+      for (let y = -step; y < h + step; y += step) {
+        for (let x = -step; x < w + step; x += step) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.fillText(cfg.text, 0, 0);
+          ctx.restore();
+        }
+      }
+    }
+
+    function apply(key) {
+      const cfg = ENVS[key];
+      document.querySelectorAll(".switcher button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.env === key);
+      });
+      els.urlBar.textContent = cfg.url;
+      els.pageTitle.textContent = cfg.title;
+      els.envBadge.textContent = cfg.badge;
+      els.envBadge.style.background = cfg.badgeBg;
+      els.opHint.textContent = cfg.op;
+      els.scopeHint.textContent = cfg.scope;
+      els.warnBox.innerHTML = cfg.warn;
+      requestAnimationFrame(() => paint(cfg));
+    }
+
+    document.getElementById("switcher").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-env]");
+      if (!btn) return;
+      apply(btn.dataset.env);
+    });
+
+    window.addEventListener("resize", () => {
+      const active = document.querySelector(".switcher button.active");
+      if (active) paint(ENVS[active.dataset.env]);
+    });
+
+    apply("cn");
+  </script>
+</body>
+</html>

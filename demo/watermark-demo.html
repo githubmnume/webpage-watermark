@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>网页水印工具 · Demo</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #1a2332;
+      --muted: #5c6b7a;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ---- Popup-like panel ---- */
+    .popup {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 20px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .lang {
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="color"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    input[type="color"] {
+      height: 36px;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 2px; }
+
+      .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .preset:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .preset.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] { width: 100%; }
+
+    .val {
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 42px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .switch span {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .switch span::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + span { background: var(--accent); }
+    .switch input:checked + span::after { transform: translateX(18px); }
+
+    .meta {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ---- Fake page ---- */
+    .stage {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, #dbeafe 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 10%, #fce7f3 0%, transparent 50%),
+        #eef2f6;
+      padding: 28px 32px 40px;
+    }
+
+    .browser-chrome {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #d0d7e2;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+      position: relative;
+      min-height: 560px;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #e8edf3;
+      border-bottom: 1px solid #d0d7e2;
+    }
+
+    .traffic { display: flex; gap: 6px; margin-right: 8px; }
+    .traffic i {
+      width: 10px; height: 10px; border-radius: 50%; display: block;
+    }
+    .traffic i:nth-child(1) { background: #ff5f57; }
+    .traffic i:nth-child(2) { background: #febc2e; }
+    .traffic i:nth-child(3) { background: #28c840; }
+
+    .urlbar {
+      flex: 1;
+      background: #fff;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #475569;
+      border: 1px solid #d0d7e2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .page {
+      position: relative;
+      padding: 28px 32px 48px;
+      min-height: 500px;
+      z-index: 1;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .page-header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafbfc;
+    }
+
+    .card strong { display: block; font-size: 13px; margin-bottom: 6px; }
+    .card span { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table th, .table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .demo-banner {
+      max-width: 920px;
+      margin: 0 auto 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .demo-banner strong { color: var(--ink); }
+
+    /* Watermark layer */
+    #watermark {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    #watermark canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .popup { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="popup" aria-label="扩展 Popup 模拟">
+      <div class="brand">
+        <h1 data-i18n="title">网页水印 · Demo</h1>
+        <button type="button" class="lang" id="langBtn">EN</button>
+      </div>
+      <p class="hint" data-i18n="hint">模拟 Chrome 扩展 Popup。改左侧配置，右侧假页面水印实时变化。</p>
+
+      <div class="field">
+        <label data-i18n="domain">匹配域名</label>
+        <input type="text" id="domain" value="admin.example.com" />
+      </div>
+
+      <div class="field">
+        <label data-i18n="username">用户名（占位）</label>
+        <input type="text" id="username" value="张三" placeholder="{username}" />
+        <p class="hint" style="margin-top:6px" data-i18n="usernameHint">文案中的 {username} 会替换为此值；留空则显示「未登录」。</p>
+      </div>
+
+      <div class="field">
+        <label data-i18n="text">水印文案</label>
+        <input type="text" id="text" value="生产环境 · {username}" />
+      </div>
+
+      <div class="field">
+        <label data-i18n="presets">环境色预设</label>
+        <div class="presets">
+          <button type="button" class="preset" data-env="test" data-color="#3B82F6" data-text-zh="测试环境 · {username}" data-text-en="Test · {username}">
+            <i class="dot" style="background:#3B82F6"></i><span>Test 蓝</span>
+          </button>
+          <button type="button" class="preset" data-env="qa" data-color="#EAB308" data-text-zh="QA · {username}" data-text-en="QA · {username}">
+            <i class="dot" style="background:#EAB308"></i><span>QA 黄</span>
+          </button>
+          <button type="button" class="preset active" data-env="prod" data-color="#EF4444" data-text-zh="生产环境 · {username}" data-text-en="Prod · {username}">
+            <i class="dot" style="background:#EF4444"></i><span>生产 红</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="color">颜色</label>
+        <input type="color" id="color" value="#EF4444" />
+      </div>
+
+      <div class="field">
+        <label data-i18n="opacity">透明度</label>
+        <div class="slider-row">
+          <input type="range" id="opacity" min="5" max="80" value="28" />
+          <span class="val" id="opacityVal">28%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="size">字号</label>
+        <div class="slider-row">
+          <input type="range" id="size" min="12" max="32" value="16" />
+          <span class="val" id="sizeVal">16px</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="density">密度</label>
+        <div class="slider-row">
+          <input type="range" id="density" min="80" max="220" value="140" />
+          <span class="val" id="densityVal">140</span>
+        </div>
+      </div>
+
+      <div class="row-toggle">
+        <span data-i18n="enabled">启用此配置</span>
+        <label class="switch">
+          <input type="checkbox" id="enabled" checked />
+          <span></span>
+        </label>
+      </div>
+
+      <p class="meta" data-i18n="meta">
+        PRD 约定：Test 蓝/绿 · QA 黄 · 生产红；仅本机配置模拟；文案本期写死。
+      </p>
+    </aside>
+
+    <main class="stage">
+      <p class="demo-banner">
+        <strong data-i18n="bannerTitle">假页面预览</strong>
+        <span data-i18n="bannerDesc"> — 当前匹配 </span>
+        <code id="urlPreview">https://admin.example.com/orders</code>
+      </p>
+
+      <div class="browser-chrome">
+        <div class="tabs">
+          <div class="traffic"><i></i><i></i><i></i></div>
+          <div class="urlbar" id="urlBar">https://admin.example.com/orders</div>
+        </div>
+
+        <div id="watermark" hidden></div>
+
+        <div class="page">
+          <div class="page-header">
+            <h2 data-i18n="pageTitle">订单管理后台</h2>
+            <span class="badge" id="envBadge">Prod</span>
+          </div>
+
+          <div class="cards">
+            <div class="card">
+              <strong data-i18n="card1t">今日订单</strong>
+              <span data-i18n="card1d">1,284 笔 · 含退款处理队列</span>
+            </div>
+            <div class="card">
+              <strong data-i18n="card2t">待审核</strong>
+              <span data-i18n="card2d">36 条大额提现待人工确认</span>
+            </div>
+            <div class="card">
+              <strong data-i18n="card3t">风险提示</strong>
+              <span data-i18n="card3d">生产数据操作请二次确认</span>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th data-i18n="colUser">用户</th>
+                <th data-i18n="colAmount">金额</th>
+                <th data-i18n="colStatus">状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ORD-9021</td><td>alice@corp</td><td>¥12,800</td><td data-i18n="st1">待审核</td></tr>
+              <tr><td>ORD-9020</td><td>bob@corp</td><td>¥3,200</td><td data-i18n="st2">已支付</td></tr>
+              <tr><td>ORD-9019</td><td>carol@corp</td><td>¥56,000</td><td data-i18n="st1">待审核</td></tr>
+              <tr><td>ORD-9018</td><td>dave@corp</td><td>¥890</td><td data-i18n="st3">已完成</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const i18n = {
+      zh: {
+        title: "网页水印 · Demo",
+        hint: "模拟 Chrome 扩展 Popup。改左侧配置，右侧假页面水印实时变化。",
+        domain: "匹配域名",
+        username: "用户名（占位）",
+        usernameHint: "文案中的 {username} 会替换为此值；留空则显示「未登录」。",
+        text: "水印文案",
+        presets: "环境色预设",
+        color: "颜色",
+        opacity: "透明度",
+        size: "字号",
+        density: "密度",
+        enabled: "启用此配置",
+        meta: "PRD 约定：Test 蓝 · QA 黄 · 生产红；Demo 支持本机 {username} 占位。",
+        bannerTitle: "假页面预览",
+        bannerDesc: " — 当前匹配 ",
+        pageTitle: "订单管理后台",
+        card1t: "今日订单",
+        card1d: "1,284 笔 · 含退款处理队列",
+        card2t: "待审核",
+        card2d: "36 条大额提现待人工确认",
+        card3t: "风险提示",
+        card3d: "生产数据操作请二次确认",
+        colUser: "用户",
+        colAmount: "金额",
+        colStatus: "状态",
+        st1: "待审核",
+        st2: "已支付",
+        st3: "已完成",
+      },
+      en: {
+        title: "Page Watermark · Demo",
+        hint: "Mock Chrome extension popup. Change left settings; watermark updates live.",
+        domain: "Domain",
+        username: "Username (placeholder)",
+        usernameHint: "{username} in the text is replaced by this value; empty → \"Guest\".",
+        text: "Watermark text",
+        presets: "Env color presets",
+        color: "Color",
+        opacity: "Opacity",
+        size: "Font size",
+        density: "Density",
+        enabled: "Enable this config",
+        meta: "PRD: Test blue · QA yellow · Prod red. Demo supports local {username} placeholder.",
+        bannerTitle: "Fake page preview",
+        bannerDesc: " — matching ",
+        pageTitle: "Order Admin",
+        card1t: "Orders today",
+        card1d: "1,284 orders · refund queue",
+        card2t: "Pending review",
+        card2d: "36 large withdrawals awaiting review",
+        card3t: "Risk note",
+        card3d: "Double-check before prod actions",
+        colUser: "User",
+        colAmount: "Amount",
+        colStatus: "Status",
+        st1: "Pending",
+        st2: "Paid",
+        st3: "Done",
+      },
+    };
+
+    let lang = "zh";
+
+    const els = {
+      domain: document.getElementById("domain"),
+      username: document.getElementById("username"),
+      text: document.getElementById("text"),
+      color: document.getElementById("color"),
+      opacity: document.getElementById("opacity"),
+      size: document.getElementById("size"),
+      density: document.getElementById("density"),
+      enabled: document.getElementById("enabled"),
+      watermark: document.getElementById("watermark"),
+      urlBar: document.getElementById("urlBar"),
+      urlPreview: document.getElementById("urlPreview"),
+      envBadge: document.getElementById("envBadge"),
+      opacityVal: document.getElementById("opacityVal"),
+      sizeVal: document.getElementById("sizeVal"),
+      densityVal: document.getElementById("densityVal"),
+      langBtn: document.getElementById("langBtn"),
+    };
+
+    function applyI18n() {
+      const dict = i18n[lang];
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        if (dict[key] != null) node.textContent = dict[key];
+      });
+      els.langBtn.textContent = lang === "zh" ? "EN" : "中文";
+    }
+
+    function paintWatermark() {
+      const enabled = els.enabled.checked;
+      els.watermark.hidden = !enabled;
+      if (!enabled) return;
+
+      const host = els.watermark;
+      const rect = host.getBoundingClientRect();
+      let canvas = host.querySelector("canvas");
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        host.appendChild(canvas);
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const fallback = lang === "zh" ? "未登录" : "Guest";
+      const username = (els.username.value || "").trim() || fallback;
+      const text = (els.text.value || "watermark").replaceAll("{username}", username);
+      const color = els.color.value;
+      const opacity = Number(els.opacity.value) / 100;
+      const fontSize = Number(els.size.value);
+      const step = Number(els.density.value);
+
+      ctx.font = `${fontSize}px "Segoe UI", "PingFang SC", sans-serif`;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = opacity;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const angle = (-22 * Math.PI) / 180;
+      for (let y = -step; y < h + step; y += step) {
+        for (let x = -step; x < w + step; x += step) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.fillText(text, 0, 0);
+          ctx.restore();
+        }
+      }
+    }
+
+    function syncLabels() {
+      els.opacityVal.textContent = `${els.opacity.value}%`;
+      els.sizeVal.textContent = `${els.size.value}px`;
+      els.densityVal.textContent = els.density.value;
+      const domain = els.domain.value.trim() || "example.com";
+      const url = `https://${domain}/orders`;
+      els.urlBar.textContent = url;
+      els.urlPreview.textContent = url;
+    }
+
+    function setPreset(btn) {
+      document.querySelectorAll(".preset").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      els.color.value = btn.dataset.color;
+      const textKey = lang === "zh" ? "textZh" : "textEn";
+      // dataset: textZh from data-text-zh
+      els.text.value = lang === "zh" ? btn.dataset.textZh : btn.dataset.textEn;
+      const map = { test: "Test", qa: "QA", prod: "Prod" };
+      els.envBadge.textContent = map[btn.dataset.env] || "Custom";
+      syncLabels();
+      paintWatermark();
+    }
+
+    document.querySelectorAll(".preset").forEach((btn) => {
+      btn.addEventListener("click", () => setPreset(btn));
+    });
+
+    ["domain", "username", "text", "color", "opacity", "size", "density", "enabled"].forEach((id) => {
+      els[id].addEventListener("input", () => {
+        syncLabels();
+        paintWatermark();
+      });
+    });
+
+    els.langBtn.addEventListener("click", () => {
+      lang = lang === "zh" ? "en" : "zh";
+      applyI18n();
+      const active = document.querySelector(".preset.active");
+      if (active) {
+        els.text.value = lang === "zh" ? active.dataset.textZh : active.dataset.textEn;
+      }
+      paintWatermark();
+    });
+
+    window.addEventListener("resize", paintWatermark);
+
+    applyI18n();
+    syncLabels();
+    // Wait a tick for layout
+    requestAnimationFrame(() => {
+      paintWatermark();
+      setTimeout(paintWatermark, 50);
+    });
+  </script>
+</body>
+</html>
